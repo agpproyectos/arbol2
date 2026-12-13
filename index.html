@@ -1,0 +1,2665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DATA REIGNS: Decision Tree Academy — 500 Niveles de Ciencia de Datos</title>
+  <style>
+    :root {
+      --bg-deep: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --indigo: #6366f1;
+      --indigo-bright: #818cf8;
+      --coral: #f43f5e;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 10%, #1e1b4b 0%, #090d16 55%, #05070c 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    /* Particle FX Canvas Overlay */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 95;
+    }
+
+    /* Screen Shake & Combo Glow Animations */
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 4px) rotate(-0.8deg); }
+      40% { transform: translate(8px, -4px) rotate(0.8deg); }
+      60% { transform: translate(-6px, -3px) rotate(-0.5deg); }
+      80% { transform: translate(6px, 3px) rotate(0.5deg); }
+    }
+
+    .shake-hit {
+      animation: screenShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    @keyframes godModePulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(245, 158, 11, 0.35), inset 0 0 14px rgba(244, 63, 94, 0.2); }
+      50% { box-shadow: 0 0 34px rgba(244, 63, 94, 0.65), inset 0 0 22px rgba(99, 102, 241, 0.35); }
+    }
+
+    .god-mode-active {
+      border-color: var(--amber) !important;
+      animation: godModePulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(17, 24, 39, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo), var(--coral));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--indigo-bright);
+      font-weight: 600;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--indigo-bright);
+      background: rgba(79, 70, 229, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.accent {
+      background: linear-gradient(135deg, var(--indigo), #4f46e5);
+      border-color: var(--indigo-bright);
+    }
+
+    .score-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
+    /* 4 Pillars HUD (Reigns style) */
+    .pillars-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 1180px;
+      margin: 12px auto 0 auto;
+      padding: 0 14px;
+    }
+
+    .pillar {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 12px;
+      position: relative;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .pillar.pulse-up { border-color: var(--emerald); transform: scale(1.03); }
+    .pillar.pulse-down { border-color: var(--coral); transform: scale(0.97); }
+
+    .pillar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    .pillar-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Main Arena Layout */
+    .arena {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      max-width: 1180px;
+      margin: 14px auto 24px auto;
+      padding: 0 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+      .pillars-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Left Column: Reigns Swipe Stage */
+    .stage-panel {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .level-banner {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .combo-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .combo-pill.hot {
+      background: linear-gradient(90deg, #f59e0b, #f43f5e);
+      color: #ffffff;
+      border-color: #fde047;
+      transform: scale(1.06);
+    }
+
+    /* Boss Battle HUD */
+    .boss-hud {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(136, 19, 55, 0.55), rgba(30, 27, 75, 0.85));
+      border: 1.5px solid rgba(244, 63, 94, 0.55);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .boss-hud.active {
+      display: block;
+    }
+
+    .boss-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fecdd3;
+      margin-bottom: 6px;
+    }
+
+    .boss-bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mini-bar-wrap {
+      font-size: 10px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .mini-track {
+      height: 7px;
+      background: #090d16;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .mini-fill {
+      height: 100%;
+      transition: width 0.2s linear;
+    }
+
+    /* Tactical Power-Ups Bar */
+    .powerups-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .pu-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 11px;
+      padding: 7px 8px;
+      color: #f8fafc;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 800;
+      transition: all 0.16s ease;
+    }
+
+    .pu-btn:hover:not(:disabled) {
+      border-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .pu-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .pu-btn.shield-armed {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.24);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+    }
+
+    .pu-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--amber);
+    }
+
+    /* Interactive Mini-Challenge Mode Container */
+    .minigame-box {
+      width: 100%;
+      max-width: 410px;
+      min-height: 365px;
+      background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid rgba(6, 182, 212, 0.45);
+      border-radius: 20px;
+      padding: 16px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .minigame-box.active {
+      display: flex;
+    }
+
+    .mg-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mg-opt-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(129, 140, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mg-opt-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(6, 182, 212, 0.18);
+      transform: translateX(3px);
+    }
+
+    /* NORA-7 Holographic AI Mentor Box */
+    .nora-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(49, 46, 129, 0.78), rgba(17, 24, 39, 0.92));
+      border: 1.5px solid rgba(129, 140, 248, 0.4);
+      border-radius: 16px;
+      padding: 11px 13px;
+    }
+
+    .nora-avatar {
+      flex-shrink: 0;
+      width: 56px;
+      height: 56px;
+      animation: floatBot 2.6s ease-in-out infinite;
+    }
+
+    .nora-speech {
+      flex: 1;
+    }
+
+    .nora-name {
+      font-size: 10.5px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .nora-text {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #e2e8f0;
+      margin: 0;
+    }
+
+    .level-banner {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .world-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--indigo-bright);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+    }
+
+    .boss-tag {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .level-progress-dots {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .step-dot {
+      width: 24px;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      transition: background 0.25s;
+    }
+    .step-dot.done-ok { background: var(--emerald); }
+    .step-dot.done-err { background: var(--coral); }
+    .step-dot.active { background: var(--indigo-bright); box-shadow: 0 0 8px var(--indigo); }
+
+    .question-box {
+      width: 100%;
+      background: linear-gradient(135deg, rgba(49, 46, 129, 0.55), rgba(30, 27, 75, 0.75));
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .question-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a5b4fc;
+      font-weight: 800;
+    }
+
+    .question-text {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-top: 3px;
+    }
+
+    /* Card Stack Container */
+    .card-viewport {
+      width: 100%;
+      max-width: 390px;
+      height: 365px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    .card-backdrop {
+      position: absolute;
+      width: 92%;
+      height: 94%;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 20px;
+      transform: translateY(10px) scale(0.96);
+      z-index: 1;
+    }
+
+    .swipe-card {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid rgba(129, 140, 248, 0.35);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+      cursor: grab;
+      transition: transform 0.18s ease-out, border-color 0.2s;
+    }
+
+    .swipe-card:active {
+      cursor: grabbing;
+      transition: none;
+    }
+
+    .swipe-stamp {
+      position: absolute;
+      top: 18px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      border: 3px solid;
+    }
+
+    .stamp-left {
+      right: 18px;
+      color: #fda4af;
+      border-color: var(--coral);
+      background: rgba(244, 63, 94, 0.2);
+      transform: rotate(12deg);
+    }
+
+    .stamp-right {
+      left: 18px;
+      color: #6ee7b7;
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.2);
+      transform: rotate(-12deg);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      padding-bottom: 8px;
+    }
+
+    .packet-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .packet-source {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+    }
+
+    .card-visual {
+      text-align: center;
+      margin: 8px 0;
+    }
+
+    .card-emoji {
+      font-size: 42px;
+      line-height: 1;
+      display: inline-block;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 6px 0 4px 0;
+      color: #ffffff;
+    }
+
+    .card-payload {
+      background: rgba(9, 13, 22, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: #e2e8f0;
+      text-align: left;
+    }
+
+    .feature-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      color: #c7d2fe;
+    }
+
+    .card-footer-hint {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-top: 6px;
+    }
+
+    /* Action Buttons Below Card */
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      width: 100%;
+      max-width: 390px;
+      margin-top: 14px;
+    }
+
+    .choice-btn {
+      padding: 13px 12px;
+      border-radius: 14px;
+      border: 2px solid;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.14s, filter 0.14s;
+    }
+
+    .choice-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.12);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-left {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: var(--coral);
+      color: #fecdd3;
+    }
+
+    .btn-right {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .choice-sub {
+      font-size: 10px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    /* Feedback Toast */
+    .feedback-bar {
+      width: 100%;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      background: rgba(30, 41, 59, 0.7);
+      border-left: 4px solid var(--indigo);
+      color: #e2e8f0;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+    }
+
+    .feedback-bar.ok {
+      background: rgba(6, 78, 59, 0.45);
+      border-left-color: var(--emerald);
+      color: #d1fae5;
+    }
+
+    .feedback-bar.err {
+      background: rgba(136, 19, 55, 0.45);
+      border-left-color: var(--coral);
+      color: #ffe4e6;
+    }
+
+    /* Right Column: Live Decision Tree + Confusion Matrix + Entropy */
+    .telemetry-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-box {
+      background: rgba(17, 24, 39, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--indigo-bright);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Confusion Matrix Grid */
+    .cm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .cm-cell {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cm-tp { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.35); }
+    .cm-tn { background: rgba(6, 182, 212, 0.14); border-color: rgba(6, 182, 212, 0.35); }
+    .cm-fp { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.35); }
+    .cm-fn { background: rgba(244, 63, 94, 0.14); border-color: rgba(244, 63, 94, 0.35); }
+
+    .cm-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .cm-num {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    /* Modals (Level Map & Glossary Notebook & Level Complete) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.84);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #111827;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-head {
+      padding: 14px 20px;
+      background: #1e1b4b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .world-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .world-tab {
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .world-tab.active {
+      background: var(--indigo);
+      color: #ffffff;
+      border-color: var(--indigo-bright);
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 7px;
+    }
+
+    .lvl-node {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .lvl-node:hover:not(.locked) {
+      transform: scale(1.07);
+      border-color: var(--indigo-bright);
+    }
+
+    .lvl-node.current {
+      border: 2px solid var(--cyan);
+      background: rgba(6, 182, 212, 0.2);
+    }
+
+    .lvl-node.completed {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .lvl-node.boss {
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .lvl-node.locked {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .lvl-stars {
+      font-size: 8px;
+      color: var(--amber);
+      margin-top: 2px;
+    }
+
+    .glossary-item {
+      background: #1e293b;
+      border-left: 5px solid var(--indigo);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .glossary-item h4 {
+      margin: 0 0 4px 0;
+      color: var(--indigo-bright);
+      font-size: 14px;
+    }
+
+    .glossary-item p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .glossary-cite {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-style: italic;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🌲</div>
+      <div>
+        <div class="brand-title">DATA REIGNS: DECISION TREE ACADEMY</div>
+        <div class="brand-sub" id="rankLabel">Rango: Aprendiz de Datos · Nivel 1 / 500</div>
+      </div>
+    </div>
+    <div class="hud-controls">
+      <span class="score-pill" id="scorePill">⚡ 0 PTS</span>
+      <button class="pill-btn accent" id="btnOpenMap">🗺️ Mapa 500 Niveles</button>
+      <button class="pill-btn" id="btnOpenNotebook">📓 Cuaderno (8 Conceptos)</button>
+      <button class="pill-btn" id="btnToggleAudio">🔊 Audio: ON</button>
+    </div>
+  </header>
+
+  <!-- 4 REIGNS PILLARS HUD -->
+  <section class="pillars-bar" aria-label="Indicadores de rendimiento del modelo">
+    <div class="pillar" id="pillar-acc">
+      <div class="pillar-top">
+        <span>🎯 Precisión</span>
+        <span class="pillar-val" id="val-acc">60%</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="bar-acc" style="width: 60%; background: var(--emerald);"></div>
+      </div>
+    </div>
+    <div class="pillar" id="pillar-pur">
+      <div class="pillar-top">
+        <span>💎 Pureza (Gini)</span>
+        <span class="pillar-val" id="val-pur">60%</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="bar-pur" style="width: 60%; background: var(--cyan);"></div>
+      </div>
+    </div>
+    <div class="pillar" id="pillar-gen">
+      <div class="pillar-top">
+        <span>✂️ Poda (Anti-Overfit)</span>
+        <span class="pillar-val" id="val-gen">60%</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="bar-gen" style="width: 60%; background: var(--indigo-bright);"></div>
+      </div>
+    </div>
+    <div class="pillar" id="pillar-sec">
+      <div class="pillar-top">
+        <span>🛡️ Ciber-Confianza</span>
+        <span class="pillar-val" id="val-sec">60%</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-fill" id="bar-sec" style="width: 60%; background: var(--amber);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN GAMEPLAY ARENA -->
+  <main class="arena" id="mainArena">
+    <!-- LEFT: SWIPE DECISION STAGE -->
+    <section class="stage-panel" id="stagePanel">
+      <div class="level-banner">
+        <span class="world-tag" id="worldTag">MUNDO 1 · CLASIFICACIÓN BINARIA</span>
+        <div class="level-progress-dots" id="stepDots"></div>
+        <span class="combo-pill" id="streakBadge">🔥 Combo x1 (0)</span>
+      </div>
+
+      <!-- BOSS BATTLE HUD (Active every 10 levels) -->
+      <div class="boss-hud" id="bossHud">
+        <div class="boss-top">
+          <span id="bossName">👑 JEFE: SPAM BOT 9000</span>
+          <span style="font-family: var(--font-mono);" id="bossTimerText">⏱️ 15.0s</span>
+        </div>
+        <div class="boss-bars">
+          <div class="mini-bar-wrap">
+            <span>❤️ Vida del Jefe</span>
+            <div class="mini-track"><div class="mini-fill" id="bossHpFill" style="width: 100%; background: var(--coral);"></div></div>
+          </div>
+          <div class="mini-bar-wrap">
+            <span>⚡ Tiempo Restante</span>
+            <div class="mini-track"><div class="mini-fill" id="bossTimeFill" style="width: 100%; background: var(--amber);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 TACTICAL POWER-UPS -->
+      <div class="powerups-bar">
+        <button class="pu-btn" id="puScan" title="Revela el atributo decisivo del paquete actual">
+          <span>🔍 Escáner Entropía</span>
+          <span class="pu-count" id="puScanCount">Cargas: 2</span>
+        </button>
+        <button class="pu-btn" id="puPrune" title="Escudo: bloquea el próximo error sin romper tu combo">
+          <span>✂️ Tijera de Poda</span>
+          <span class="pu-count" id="puPruneCount">Cargas: 1</span>
+        </button>
+        <button class="pu-btn" id="puForest" title="3 árboles virtuales votan y muestran su consenso">
+          <span>🌲 Llamar al Bosque</span>
+          <span class="pu-count" id="puForestCount">Cargas: 1</span>
+        </button>
+      </div>
+
+      <div class="question-box">
+        <div class="question-label" id="nodePromptLabel">NODO RAÍZ — REGLA DE DECISIÓN DEL NIVEL</div>
+        <div class="question-text" id="nodePromptText">¿Este mensaje contiene señales de SPAM o Phishing?</div>
+      </div>
+
+      <div class="card-viewport" id="cardViewport">
+        <div class="card-backdrop"></div>
+        <article class="swipe-card" id="swipeCard">
+          <div class="swipe-stamp stamp-left" id="stampLeft">RAMA IZQ (NO)</div>
+          <div class="swipe-stamp stamp-right" id="stampRight">RAMA DER (SÍ)</div>
+
+          <div class="card-header">
+            <span class="packet-id" id="packetId">DATA_PKT #001-A</span>
+            <span class="packet-source" id="packetSource">WhatsApp · Entrante</span>
+          </div>
+
+          <div class="card-visual">
+            <div class="card-emoji" id="cardEmoji">📩</div>
+            <h2 class="card-title" id="cardTitle">Cargando paquete de datos...</h2>
+          </div>
+
+          <div>
+            <div class="card-payload" id="cardPayload">Analizando atributos...</div>
+            <div class="feature-chips" id="featureChips"></div>
+          </div>
+
+          <div class="card-footer-hint">
+            <span id="hintLeft">⬅️ Desliza Izq</span>
+            <span>Teclas ◀ / ▶ o A / D</span>
+            <span id="hintRight">Desliza Der ➡️</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- INTERACTIVE MINI-CHALLENGE CONTAINER (Centroid Radar / Node Splitter) -->
+      <div class="minigame-box" id="minigameBox">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="packet-id" id="mgBadge">⚡ DESAFÍO INTERACTIVO</span>
+            <span class="packet-source" id="mgTag">Laboratorio Visual</span>
+          </div>
+          <h3 style="margin: 4px 0 6px 0; font-size: 15px; color: #fff;" id="mgTitle">Radar de Centroides</h3>
+          <p style="margin: 0 0 8px 0; font-size: 12.5px; color: #cbd5e1;" id="mgDesc">Haz clic en el centroide más cercano al punto objetivo.</p>
+        </div>
+        <div id="mgInteractiveArea"></div>
+      </div>
+
+      <div class="action-row" id="actionRow">
+        <button class="choice-btn btn-left" id="btnLeft">
+          <span id="btnLeftLabel">⬅️ RAMA IZQUIERDA</span>
+          <span class="choice-sub" id="btnLeftSub">Descartar / Clase A</span>
+        </button>
+        <button class="choice-btn btn-right" id="btnRight">
+          <span id="btnRightLabel">RAMA DERECHA ➡️</span>
+          <span class="choice-sub" id="btnRightSub">Aceptar / Clase B</span>
+        </button>
+      </div>
+
+      <div class="feedback-bar" id="feedbackBar">
+        💡 Inspecciona las variables del paquete y desliza la tarjeta hacia la rama correcta del Árbol de Decisión.
+      </div>
+    </section>
+
+    <!-- RIGHT: NORA-7 MENTOR + LIVE DECISION TREE + CONFUSION MATRIX -->
+    <aside class="telemetry-col">
+      <!-- NORA-7 Animated AI Mentor -->
+      <div class="nora-card">
+        <svg class="nora-avatar" id="noraSvg" viewBox="0 0 64 64" width="56" height="56"></svg>
+        <div class="nora-speech">
+          <div class="nora-name">🤖 NORA-7 · Mentora IA</div>
+          <p class="nora-text" id="noraSpeech">¡Bienvenido a la Academia! Desliza cartas o usa los Power-Ups para construir árboles de decisión imbatibles.</p>
+        </div>
+      </div>
+
+      <!-- Live SVG Decision Tree / Random Forest Visualizer -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span id="treePanelTitle">🌲 Árbol de Decisión en Tiempo Real</span>
+          <span style="font-family: var(--font-mono); font-size: 11px; color: var(--emerald);" id="entropyReadout">Entropía: 0.42</span>
+        </div>
+        <svg id="liveTreeSvg" width="100%" height="215" viewBox="0 0 420 215" style="background: #090d16; border-radius: 12px; border: 1px solid rgba(148,163,184,0.16);"></svg>
+      </div>
+
+      <!-- Live Confusion Matrix -->
+      <div class="panel-box">
+        <div class="panel-title">
+          <span>📊 Matriz de Confusión (Nivel Actual)</span>
+          <span style="font-size: 10.5px; color: var(--text-muted);" id="levelScoreText">Aciertos: 0/4</span>
+        </div>
+        <div class="cm-grid">
+          <div class="cm-cell cm-tp">
+            <span class="cm-label">✅ Verdadero Positivo (TP)</span>
+            <span class="cm-num" style="color: var(--emerald);" id="cm-tp">0</span>
+          </div>
+          <div class="cm-cell cm-tn">
+            <span class="cm-label">🛡️ Verdadero Negativo (TN)</span>
+            <span class="cm-num" style="color: var(--cyan);" id="cm-tn">0</span>
+          </div>
+          <div class="cm-cell cm-fp">
+            <span class="cm-label">⚠️ Falso Positivo (FP)</span>
+            <span class="cm-num" style="color: var(--amber);" id="cm-fp">0</span>
+          </div>
+          <div class="cm-cell cm-fn">
+            <span class="cm-label">🚨 Falso Negativo (FN)</span>
+            <span class="cm-num" style="color: var(--coral);" id="cm-fn">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Concept Tip Card -->
+      <div class="panel-box" style="background: linear-gradient(135deg, rgba(30,27,75,0.85), rgba(17,24,39,0.9));">
+        <div class="panel-title" style="margin-bottom: 4px;">
+          <span>🧠 Píldora Teórica del Nivel</span>
+          <span id="conceptTag" style="color: var(--amber); font-size: 10px;">CART / Quinlan</span>
+        </div>
+        <p id="conceptTipText" style="margin: 0; font-size: 12px; line-height: 1.45; color: #cbd5e1;">
+          Un Árbol de Decisión divide los datos buscando la pregunta con mayor Ganancia de Información para lograr nodos hoja lo más puros posible.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL 1: 500-LEVEL SELECTOR MAP -->
+  <div class="modal-overlay" id="modalMap">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size: 16px;">🗺️ Mapa Curricular de 500 Niveles Únicos</strong>
+          <div style="font-size: 11px; color: #a5b4fc;">Salta directo a cualquier nivel (1–500) o explora por mundos</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="number" id="jumpLevelInput" min="1" max="500" placeholder="Ir a # (1-500)" style="width:112px; padding:6px 10px; border-radius:999px; border:1px solid #818cf8; background:#090d16; color:#fff; font-size:12px; font-weight:700;" />
+          <button class="pill-btn accent" id="btnJumpLevel">Ir 🚀</button>
+          <button class="pill-btn" id="btnToggleSandbox">🔓 Modo Libre: ON</button>
+          <button class="pill-btn" id="btnCloseMap">✕ Cerrar</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="world-tabs" id="worldTabs">
+          <button class="world-tab active" data-world="1">Mundo 1 (1–100): Binaria</button>
+          <button class="world-tab" data-world="2">Mundo 2 (101–200): Pureza/Entropía</button>
+          <button class="world-tab" data-world="3">Mundo 3 (201–300): Cyber-Akinator</button>
+          <button class="world-tab" data-world="4">Mundo 4 (301–400): Poda &amp; K-Means</button>
+          <button class="world-tab" data-world="5">Mundo 5 (401–500): Random Forest</button>
+        </div>
+        <div class="levels-grid" id="levelsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: NOTEBOOK / 8 CONCEPTS GLOSSARY -->
+  <div class="modal-overlay" id="modalNotebook">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <strong style="font-size: 16px;">📓 Cuaderno de Data Science — Los 8 Conceptos Clave</strong>
+          <div style="font-size: 11px; color: #a5b4fc;">Referencias bibliográficas oficiales de la Clase 6 y Clase 4</div>
+        </div>
+        <button class="pill-btn" id="btnCloseNotebook">✕ Cerrar</button>
+      </div>
+      <div class="modal-body" id="glossaryContainer"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: LEVEL COMPLETE / SUMMARY -->
+  <div class="modal-overlay" id="modalComplete">
+    <div class="modal-card" style="max-width: 460px; text-align: center;">
+      <div class="modal-head" style="justify-content: center;">
+        <strong style="font-size: 17px;" id="completeHeader">🎉 ¡Nivel Completado!</strong>
+      </div>
+      <div class="modal-body">
+        <div style="font-size: 38px; margin-bottom: 6px;" id="completeStars">⭐⭐⭐</div>
+        <h3 style="margin: 4px 0 8px 0; font-size: 18px;" id="completeTitle">Nodo Clasificado con Éxito</h3>
+        <p style="font-size: 13px; color: #cbd5e1; line-height: 1.5;" id="completeSummary">
+          Has demostrado dominio en la separación de datos.
+        </p>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top: 16px;">
+          <button class="pill-btn" id="btnRetryLevel">↻ Repetir Nivel</button>
+          <button class="pill-btn accent" id="btnNextLevel">Siguiente Nivel ➡️</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="fxCanvas"></canvas>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         0. PARTICLE CONFETTI & SPARKS ENGINE (CANVAS OVERLAY)
+         ========================================================================= */
+      const ParticleFX = {
+        canvas: document.getElementById('fxCanvas'),
+        ctx: null,
+        particles: [],
+        running: false,
+        init() {
+          this.ctx = this.canvas.getContext('2d');
+          this.resize();
+          window.addEventListener('resize', () => this.resize());
+        },
+        resize() {
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+        },
+        burst(x, y, colors = ['#10b981', '#06b6d4', '#818cf8', '#f59e0b'], count = 34) {
+          for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+            const speed = 3 + Math.random() * 6.5;
+            this.particles.push({
+              x,
+              y,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 2,
+              size: 4 + Math.random() * 5,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              alpha: 1,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.25
+            });
+          }
+          if (!this.running) {
+            this.running = true;
+            requestAnimationFrame(() => this.loop());
+          }
+        },
+        loop() {
+          if (!this.particles.length) {
+            this.running = false;
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            return;
+          }
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.22; // gravity
+            p.alpha -= 0.022;
+            p.rot += p.vrot;
+            if (p.alpha <= 0) {
+              this.particles.splice(i, 1);
+              continue;
+            }
+            this.ctx.save();
+            this.ctx.globalAlpha = p.alpha;
+            this.ctx.translate(p.x, p.y);
+            this.ctx.rotate(p.rot);
+            this.ctx.fillStyle = p.color;
+            this.ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            this.ctx.restore();
+          }
+          requestAnimationFrame(() => this.loop());
+        }
+      };
+      ParticleFX.init();
+
+      /* =========================================================================
+         1. AUDIO SYNTHESIZER (WEB AUDIO API - REACTIVE PITCH & POWER-UPS)
+         ========================================================================= */
+      const SoundFX = {
+        enabled: true,
+        ctx: null,
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        },
+        playTone(freq, type, duration, gainVal = 0.12, delay = 0) {
+          if (!this.enabled) return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+            gain.gain.setValueAtTime(gainVal, this.ctx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(this.ctx.currentTime + delay);
+            osc.stop(this.ctx.currentTime + delay + duration);
+          } catch (e) {}
+        },
+        swipe() { this.playTone(280, 'sine', 0.11, 0.08); },
+        correct(streak = 1) {
+          const boost = Math.min(1.5, 1 + (streak - 1) * 0.045);
+          this.playTone(523.25 * boost, 'triangle', 0.13, 0.13, 0);
+          this.playTone(659.25 * boost, 'triangle', 0.17, 0.13, 0.07);
+        },
+        wrong() {
+          this.playTone(185, 'sawtooth', 0.22, 0.12, 0);
+          this.playTone(138, 'sawtooth', 0.26, 0.12, 0.1);
+        },
+        powerup() {
+          this.playTone(440, 'sine', 0.1, 0.12, 0);
+          this.playTone(660, 'sine', 0.12, 0.12, 0.06);
+          this.playTone(880, 'triangle', 0.18, 0.13, 0.12);
+        },
+        bossHit() {
+          this.playTone(320, 'square', 0.1, 0.11, 0);
+          this.playTone(640, 'triangle', 0.16, 0.13, 0.06);
+        },
+        levelUp() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            this.playTone(f, 'triangle', 0.22, 0.13, idx * 0.085);
+          });
+        }
+      };
+
+      /* =========================================================================
+         2. NOTEBOOK GLOSSARY DATA (8 CORE CONCEPTS FROM CLASS 6 & 4)
+         ========================================================================= */
+      const GLOSSARY_CONCEPTS = [
+        {
+          title: '1. Clasificación Binaria y Multiclase',
+          body: 'Tarea de aprendizaje supervisado donde el modelo asigna una categoría discreta (etiqueta) a un dato nuevo. Si hay 2 opciones (Spam vs. Legítimo) es Binaria; si hay 3 o más categorías (Perro, Gato, Ave) es Multiclase.',
+          cite: 'Provost & Fawcett — "Data Science for Business" (Cap. 2 & 3).'
+        },
+        {
+          title: '2. Árbol de Decisión (Modelo de Caja Blanca)',
+          body: 'Estructura jerárquica de reglas lógicas (SI... ENTONCES...) que divide datos paso a paso. Es transparente ("caja blanca") porque cualquier humano puede auditar por qué tomó una decisión.',
+          cite: 'Breiman, Friedman, Stone & Olshen — "Classification and Regression Trees (CART)".'
+        },
+        {
+          title: '3. Anatomía: Nodo Raíz, Ramas y Nodos Hoja',
+          body: 'El árbol crece invertido: empieza en el Nodo Raíz (pregunta inicial más poderosa), baja por Ramas según las respuestas (SÍ/NO) y termina en Nodos Hoja donde se entrega la etiqueta final.',
+          cite: 'Tan, Steinbach & Kumar — "Introduction to Data Mining" (Cap. 4).'
+        },
+        {
+          title: '4. Pureza, Entropía e Impureza de Gini',
+          body: 'La Entropía mide el desorden de clases dentro de un nodo: 0 significa pureza absoluta (100% de una sola clase) y 1 significa caos máximo (50% / 50% mezclados).',
+          cite: 'J. Ross Quinlan (1986) — Algoritmo ID3 & Claude Shannon (1948).'
+        },
+        {
+          title: '5. Ganancia de Información (Information Gain)',
+          body: 'Cantidad de entropía eliminada tras hacer una pregunta. El algoritmo elige siempre como nodo la pregunta que logra mayor Ganancia de Información.',
+          cite: 'Tom M. Mitchell — "Machine Learning" (Cap. 3).'
+        },
+        {
+          title: '6. Sobreajuste (Overfitting) y Poda (Pruning)',
+          body: 'Si un árbol hace demasiadas preguntas específicas, memoriza el ruido y falla con datos nuevos. La Poda recorta ramas excesivas para mantener reglas generales.',
+          cite: 'James, Witten, Hastie & Tibshirani — "An Introduction to Statistical Learning" (Cap. 8).'
+        },
+        {
+          title: '7. Random Forest (Bosque Aleatorio)',
+          body: 'Método de ensamble que entrena cientos de árboles distintos con submuestras aleatorias de datos y variables. Para predecir, todos los árboles votan y gana la mayoría.',
+          cite: 'Leo Breiman (2001) — "Random Forests", Machine Learning Journal.'
+        },
+        {
+          title: '8. Matriz de Confusión y Clustering K-Means',
+          body: 'La Matriz de Confusión distingue Verdaderos Positivos/Negativos de Falsos Positivos (falsa alarma) y Falsos Negativos (estafa que se escapa). En datos sin etiquetas, K-Means agrupa por distancia a centroides.',
+          cite: 'Aurélien Géron — "Hands-On Machine Learning" (Cap. 3 & 9).'
+        }
+      ];
+
+      /* =========================================================================
+         3. DETERMINISTIC 500-LEVEL PROCEDURAL ENGINE (ZERO REPETITION)
+         ========================================================================= */
+      // Mulberry32 seeded PRNG so Level N is 100% deterministic & unique for N = 1..500
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const SCENARIO_POOLS = {
+        // WORLD 1 (1..100): Binary Classification & Basic Splits
+        1: [
+          {
+            domain: 'Filtro Anti-Spam Escolar',
+            source: 'Correo Institucional',
+            prompt: '¿El mensaje es SPAM / Publicidad no deseada?',
+            leftLabel: 'LEGÍTIMO',
+            leftSub: 'Bandeja Principal',
+            rightLabel: 'ES SPAM',
+            rightSub: 'Mover a Basura',
+            concept: 'Clasificación Binaria: separar datos en 2 etiquetas exclusivas usando rasgos clave.',
+            makeCard(rng, level, step) {
+              const spamCases = [
+                { emoji: '🎰', title: '¡Ganaste un iPhone 17 Pro!', text: 'Haz clic en este enlace acortado antes de 5 minutos para reclamar tu premio gratis.', chips: ['links=3', 'urgencia=ALTA', 'remitente=desconocido'], isRight: true, why: 'Promete premios irreales con urgencia artificial y remitente desconocido.' },
+                { emoji: '💊', title: 'Sube tus notas sin estudiar', text: 'Fórmula secreta garantizada al 100%. Compra ahora con 90% de descuento hoy.', chips: ['mayusculas=48%', 'oferta=IRREAL', 'adjunto=.exe'], isRight: true, why: 'Contiene palabras gancho típicas de correo basura y un ejecutable sospechoso.' },
+                { emoji: '💸', title: 'Herencia bloqueada a tu nombre', text: 'Envía tus datos personales para liberar $50,000 USD retenidos en aduana.', chips: ['solicita_datos=SÍ', 'dominio=.xyz', 'score_spam=0.96'], isRight: true, why: 'Dominio .xyz no verificado y solicitud directa de datos sensibles.' },
+                { emoji: '🎮', title: 'Diamantes infinitos gratis', text: 'Ingresa tu contraseña de juego aquí y recibe 99,999 monedas al instante.', chips: ['pide_clave=SÍ', 'url=bit.ly/free', 'confianza=0.04'], isRight: true, why: 'Ningún servicio legítimo pide tu contraseña por enlaces acortados.' }
+              ];
+              const legitCases = [
+                { emoji: '📚', title: 'Guía de Laboratorio Biología', text: 'Hola clase, adjunto el PDF con los materiales para la práctica del jueves.', chips: ['remitente=profesor@edu', 'adjunto=.pdf', 'urgencia=BAJA'], isRight: false, why: 'Remitente institucional verificado y archivo académico estándar.' },
+                { emoji: '🏀', title: 'Horario Torneo Intercolegial', text: 'El partido de baloncesto comienza mañana a las 15:30 en la cancha principal.', chips: ['remitente=deportes@edu', 'links=0', 'contexto=ESCOLAR'], isRight: false, why: 'Comunicado interno sin enlaces sospechosos ni petición de datos.' },
+                { emoji: '🧾', title: 'Comprobante Biblioteca', text: 'Has devuelto correctamente el libro "Introducción a Python". Sin multas pendientes.', chips: ['remitente=biblioteca@edu', 'historial=CONOCIDO', 'spam_score=0.02'], isRight: false, why: 'Notificación automática esperada de un sistema conocido.' },
+                { emoji: '🔬', title: 'Invitación Feria de Ciencias', text: 'Recuerda registrar el título de tu proyecto antes del viernes en la plataforma.', chips: ['dominio=.edu', 'links=1_oficial', 'tono=INFORMATIVO'], isRight: false, why: 'Dominio educativo auténtico y tono informativo normal.' }
+              ];
+              const pickRight = ((level + step) % 2 === 0) ? rng() > 0.35 : rng() > 0.65;
+              const pool = pickRight ? spamCases : legitCases;
+              const item = pool[Math.floor(rng() * pool.length)];
+              const noise = Math.floor(rng() * 899 + 100);
+              return {
+                id: `W1-L${level}-S${step}-${noise}`,
+                source: `${this.source} #${noise}`,
+                emoji: item.emoji,
+                title: item.title,
+                payload: item.text,
+                chips: item.chips,
+                correctSide: item.isRight ? 'right' : 'left',
+                explanation: item.why
+              };
+            }
+          },
+          {
+            domain: 'Clasificador Bio-Visión',
+            source: 'Sensor Cámara IA',
+            prompt: '¿El espécimen detectado es un GATO (Rama Der) o PERRO (Rama Izq)?',
+            leftLabel: 'ES PERRO 🐶',
+            leftSub: 'Pupila Redonda',
+            rightLabel: 'ES GATO 🐱',
+            rightSub: 'Pupila Vertical',
+            concept: 'Rasgos Discriminativos: un buen árbol usa características físicas claras (pupilas, uñas retráctiles) para separar clases.',
+            makeCard(rng, level, step) {
+              const cats = [
+                { emoji: '🐱', title: 'Sujeto Felino #A', text: 'Pupilas en rendija vertical, uñas retráctiles ocultas y bigotes largos en mejillas.', chips: ['pupila=VERTICAL', 'retractil=SÍ', 'hocico=CORTO'], isRight: true, why: 'La pupila vertical y las garras retráctiles son rasgos propios de los felinos.' },
+                { emoji: '🐈‍⬛', title: 'Sujeto Felino #B', text: 'Vocalización tipo maullido, peso 4.2 kg, orejas triangulares erguidas.', chips: ['peso=4.2kg', 'sonido=MAULLIDO', 'agilidad=ALTA'], isRight: true, why: 'El patrón acústico y morfológico corresponde al cluster Gato.' }
+              ];
+              const dogs = [
+                { emoji: '🐶', title: 'Sujeto Canino #A', text: 'Pupilas redondas, uñas visibles no retráctiles y hocico alargado con olfato agudo.', chips: ['pupila=REDONDA', 'retractil=NO', 'hocico=LARGO'], isRight: false, why: 'Pupilas redondas y uñas no retráctiles identifican claramente al Perro.' },
+                { emoji: '🐕', title: 'Sujeto Canino #B', text: 'Vocalización tipo ladrido, peso 18.5 kg, comportamiento social en manada.', chips: ['peso=18.5kg', 'sonido=LADRIDO', 'olfato=ALTO'], isRight: false, why: 'El peso, el ladrido y la morfología pertenecen a la clase Perro.' }
+              ];
+              const isCat = ((level * 3 + step) % 2 === 0);
+              const item = (isCat ? cats : dogs)[Math.floor(rng() * 2)];
+              const code = Math.floor(rng() * 900 + 100);
+              return {
+                id: `BIO-L${level}-${code}`,
+                source: `Visión Artificial · Frame ${code}`,
+                emoji: item.emoji,
+                title: `${item.title} (Muestra ${code})`,
+                payload: item.text,
+                chips: item.chips,
+                correctSide: item.isRight ? 'right' : 'left',
+                explanation: item.why
+              };
+            }
+          }
+        ],
+
+        // WORLD 2 (101..200): Tree Anatomy, Purity, Gini & Information Gain
+        2: [
+          {
+            domain: 'Laboratorio de Entropía',
+            source: 'Motor ID3 / CART',
+            prompt: '¿Esta división logra ALTA GANANCIA DE INFORMACIÓN (Nodos Puros)?',
+            leftLabel: 'MALA PREGUNTA',
+            leftSub: 'Alta Entropía (~0.98)',
+            rightLabel: 'BUENA PREGUNTA',
+            rightSub: 'Baja Entropía (<0.20)',
+            concept: 'Ganancia de Información: elegimos la pregunta que reduce más el desorden (Entropía → 0).',
+            makeCard(rng, level, step) {
+              const pureRatio = Math.floor(rng() * 14 + 85); // 85%..98%
+              const mixedRatio = Math.floor(rng() * 12 + 44); // 44%..55%
+              const isGood = ((level + step) % 2 === 1);
+              const entropyVal = isGood ? (0.05 + rng() * 0.14).toFixed(2) : (0.91 + rng() * 0.08).toFixed(2);
+              const gainVal = isGood ? (0.72 + rng() * 0.22).toFixed(2) : (0.01 + rng() * 0.06).toFixed(2);
+              const features = ['¿Tiene enlace acortado?', '¿Pide contraseña?', '¿Dominio verificado?', '¿Hora envío = 14:03?', '¿Primera letra = A?'];
+              const feat = features[(level + step) % features.length];
+              return {
+                id: `ENT-L${level}-N${step}`,
+                source: 'Evaluador de Nodos CART',
+                emoji: isGood ? '💎' : '🌀',
+                title: `Candidato: ${feat}`,
+                payload: isGood
+                  ? `Al dividir por "${feat}", el grupo hijo queda ${pureRatio}% puro de una sola clase.`
+                  : `Al dividir por "${feat}", los datos quedan mezclados ${mixedRatio}% / ${100 - mixedRatio}% (caos máximo).`,
+                chips: [`entropia=${entropyVal}`, `ganancia=${gainVal}`, `pureza=${isGood ? pureRatio : mixedRatio}%`],
+                correctSide: isGood ? 'right' : 'left',
+                explanation: isGood
+                  ? `¡Exacto! Entropía ${entropyVal} indica nodos hijos casi puros y alta Ganancia de Información (${gainVal}).`
+                  : `¡Bien visto! Una mezcla ${mixedRatio}/${100 - mixedRatio} mantiene la entropía cerca de 1.0 y casi no aporta información.`
+              };
+            }
+          }
+        ],
+
+        // WORLD 3 (201..300): Cyber-Defense & Analog Akinator (WhatsApp / Phishing)
+        3: [
+          {
+            domain: 'Akinator Anti-Phishing',
+            source: 'Escudo WhatsApp IA',
+            prompt: 'Diagnóstico en 4 Preguntas: ¿Es ESTAFA / PHISHING (Der) o LEGÍTIMO (Izq)?',
+            leftLabel: 'MENSAJE SEGURO',
+            leftSub: 'Permitir Entrega',
+            rightLabel: '🚨 ES ESTAFA',
+            rightSub: 'Bloquear Phishing',
+            concept: 'Ciberseguridad Predictiva: combinar remitente + enlace + urgencia evita Falsos Positivos y atrapa estafas.',
+            makeCard(rng, level, step) {
+              const scams = [
+                { emoji: '📦', title: 'Paquetería: Aduana Pendiente', text: 'No pudimos entregar tu paquete #ES882. Paga $1.99 en http://correos-pago.info para liberar.', chips: ['remitente=+234_extranjero', 'pide_pago=SÍ', 'url_falsa=SÍ'], isRight: true, why: 'Smishing clásico: número extranjero, pago pequeño urgente y dominio falso.' },
+                { emoji: '👩‍👦', title: 'Hola mamá, se rompió mi móvil', text: 'Te escribo desde este número temporal. Necesito una transferencia urgente hoy mismo.', chips: ['numero=NUEVO', 'pide_dinero=URGENTE', 'verificado=NO'], isRight: true, why: 'Suplantación familiar: apela a la emoción y urgencia desde un número no guardado.' },
+                { emoji: '🏦', title: 'Alerta de Seguridad Bancaria', text: 'Tu cuenta será bloqueada en 1 hora. Verifica tu PIN en http://b4nco-seguro.net.', chips: ['typosquatting=b4nco', 'urgencia=1_HORA', 'pide_PIN=SÍ'], isRight: true, why: 'Typosquatting ("b4nco") y amenaza de bloqueo inmediato.' },
+                { emoji: '🎧', title: 'Spotify Premium Gratis 1 Año', text: 'Reenvía este enlace a 10 grupos de WhatsApp y activa tu suscripción sin pagar.', chips: ['cadena_viral=SÍ', 'dominio=promo-gift.top', 'phishing=ALTO'], isRight: true, why: 'Ingeniería social viral diseñada para robar sesiones y contactos.' }
+              ];
+              const safeMsgs = [
+                { emoji: '🎬', title: 'Tutorial de Matemáticas', text: 'Bro, te paso el enlace de YouTube del ejercicio que explicó el profe hoy: https://youtu.be/abc', chips: ['remitente=MEJOR_AMIGO', 'dominio=youtu.be', 'pide_datos=NO'], isRight: false, why: 'Aunque tiene un link, proviene de un contacto guardado y apunta a un dominio legítimo.' },
+                { emoji: '🏫', title: 'Aviso Oficial Coordinación', text: 'Recordatorio: mañana la jornada inicia a las 8:00 a. m. por la feria tecnológica.', chips: ['grupo=COLEGIO_OFICIAL', 'links=0', 'urgencia=NORMAL'], isRight: false, why: 'Grupo verificado de la institución sin enlaces externos ni solicitudes financieras.' },
+                { emoji: '🍕', title: 'Pedido Confirmado #412', text: 'Tu orden está en camino. Código de entrega al repartidor: 7492. No compartas claves.', chips: ['canal=VERIFICADO', 'pide_clave=NO', 'contexto=ESPERADO'], isRight: false, why: 'Mensaje transaccional verificado que incluso advierte no compartir claves.' }
+              ];
+              const isScam = ((level + step * 2) % 2 === 0);
+              const item = (isScam ? scams : safeMsgs)[Math.floor(rng() * (isScam ? scams.length : safeMsgs.length))];
+              const ticket = 2000 + level * 4 + step;
+              return {
+                id: `CYB-${ticket}`,
+                source: 'WhatsApp Guard v4.2',
+                emoji: item.emoji,
+                title: item.title,
+                payload: item.text,
+                chips: item.chips,
+                correctSide: item.isRight ? 'right' : 'left',
+                explanation: item.why
+              };
+            }
+          }
+        ],
+
+        // WORLD 4 (301..400): Pruning, Overfitting & K-Means Clustering
+        4: [
+          {
+            domain: 'Auditoría de Poda & K-Means',
+            source: 'Laboratorio Avanzado',
+            prompt: '¿Esta regla o asignación es VÁLIDA (Der) o sufre OVERFITTING / ERROR (Izq)?',
+            leftLabel: '✂️ PODAR / CORREGIR',
+            leftSub: 'Sobreajuste o Outlier',
+            rightLabel: '✅ MODELO ÓPTIMO',
+            rightSub: 'Generaliza / Centroide OK',
+            concept: 'Poda (Pruning) y K-Means: evitamos reglas memorizadas de memoria y ubicamos cada punto en su centroide más cercano.',
+            makeCard(rng, level, step) {
+              const mode = (level + step) % 2;
+              if (mode === 0) {
+                // Overfitting vs Pruned tree
+                const overfit = rng() > 0.45;
+                const depth = overfit ? Math.floor(rng() * 12 + 14) : Math.floor(rng() * 2 + 3);
+                const trainAcc = overfit ? '100%' : '93%';
+                const testAcc = overfit ? `${Math.floor(rng() * 15 + 54)}%` : `${Math.floor(rng() * 5 + 91)}%`;
+                return {
+                  id: `PRN-L${level}-${step}`,
+                  source: 'Control de Profundidad CART',
+                  emoji: overfit ? '🕸️' : '🌳',
+                  title: overfit ? `Árbol Gigante (Profundidad ${depth})` : `Árbol Podado (Profundidad ${depth})`,
+                  payload: overfit
+                    ? `Regla: "Si llegó martes 14:03:12 y tiene 47 letras → Spam". Train: ${trainAcc}, Test: ${testAcc}.`
+                    : `Regla: "Si remitente desconocido + enlace sospechoso → Spam". Train: ${trainAcc}, Test: ${testAcc}.`,
+                  chips: [`profundidad=${depth}`, `train=${trainAcc}`, `test=${testAcc}`],
+                  correctSide: overfit ? 'left' : 'right',
+                  explanation: overfit
+                    ? `¡Overfitting detectado! 100% en entrenamiento pero ${testAcc} en prueba significa que memorizó ruido. ¡Hay que podar!`
+                    : `¡Excelente! Con profundidad ${depth} mantiene ${testAcc} en datos nuevos sin memorizar detalles irrelevantes.`
+                };
+              } else {
+                // K-Means distance assignment
+                const x = Math.floor(rng() * 25 + 1);
+                const y = Math.floor(rng() * 18 + 1);
+                const c1 = [4, 15]; // Deportistas
+                const c2 = [22, 3]; // Gamers
+                const d1 = Math.hypot(x - c1[0], y - c1[1]).toFixed(1);
+                const d2 = Math.hypot(x - c2[0], y - c2[1]).toFixed(1);
+                const closerToC2 = Number(d2) < Number(d1);
+                return {
+                  id: `KMN-L${level}-${step}`,
+                  source: 'Clustering No Supervisado (K=2)',
+                  emoji: '📍',
+                  title: `Alumno (${x}h juego, ${y}h deporte)`,
+                  payload: `Centroide A (Atletas) en (4,15) [dist=${d1}] vs Centroide B (Gamers) en (22,3) [dist=${d2}]. ¿Pertenece al Cluster B?`,
+                  chips: [`punto=(${x},${y})`, `dist_A=${d1}`, `dist_B=${d2}`],
+                  correctSide: closerToC2 ? 'right' : 'left',
+                  explanation: closerToC2
+                    ? `Correcto: la distancia Euclidiana a B (${d2}) es menor que a A (${d1}), por lo que se une al Cluster B.`
+                    : `Correcto: está más cerca del Centroide A (${d1} < ${d2}), así que pertenece al Cluster A.`
+                };
+              }
+            }
+          }
+        ],
+
+        // WORLD 5 (401..500): Random Forest Ensembles & High-Stakes AI Auditing
+        5: [
+          {
+            domain: 'Consejo Random Forest',
+            source: 'Ensamble Multi-Árbol',
+            prompt: 'Votación del Bosque: ¿El veredicto mayoritario es POSITIVO/ALERTA (Der) o NEGATIVO/SEGURO (Izq)?',
+            leftLabel: 'VOTO: CLASE 0 (NO)',
+            leftSub: 'Mayoría Negativa',
+            rightLabel: 'VOTO: CLASE 1 (SÍ)',
+            rightSub: 'Mayoría Positiva',
+            concept: 'Random Forest (Breiman, 2001): combinar cientos de árboles diversos corrige los errores individuales mediante votación democrática.',
+            makeCard(rng, level, step) {
+              const totalTrees = [5, 7, 9, 15, 21][(level + step) % 5];
+              const yesVotes = Math.floor(rng() * (totalTrees + 1));
+              const noVotes = totalTrees - yesVotes;
+              const majorityYes = yesVotes > noVotes;
+              const cases = [
+                'Detección de Fraude Bancario en Tiempo Real',
+                'Diagnóstico Temprano en Imagen Médica',
+                'Filtro Anti-Bot en Torneo eSports',
+                'Predicción de Deserción Escolar Preventiva'
+              ];
+              const title = cases[(level + step) % cases.length];
+              return {
+                id: `RF-L${level}-T${totalTrees}-${step}`,
+                source: `Random Forest (${totalTrees} Árboles)`,
+                emoji: '🌲',
+                title: title,
+                payload: `Tras evaluar submuestras aleatorias (Bagging): ${yesVotes} árboles votan CLASE 1 (SÍ) y ${noVotes} árboles votan CLASE 0 (NO).`,
+                chips: [`arboles=${totalTrees}`, `votos_SI=${yesVotes}`, `votos_NO=${noVotes}`],
+                correctSide: majorityYes ? 'right' : 'left',
+                explanation: majorityYes
+                  ? `¡Votación ganada! ${yesVotes} de ${totalTrees} árboles (${Math.round((yesVotes / totalTrees) * 100)}%) respaldan CLASE 1.`
+                  : `¡Votación ganada! ${noVotes} de ${totalTrees} árboles (${Math.round((noVotes / totalTrees) * 100)}%) respaldan CLASE 0.`
+              };
+            }
+          }
+        ]
+      };
+
+      function getWorldForLevel(level) {
+        if (level <= 100) return 1;
+        if (level <= 200) return 2;
+        if (level <= 300) return 3;
+        if (level <= 400) return 4;
+        return 5;
+      }
+
+      const WORLD_NAMES = {
+        1: 'MUNDO 1 · CLASIFICACIÓN BINARIA',
+        2: 'MUNDO 2 · PUREZA Y ENTROPÍA',
+        3: 'MUNDO 3 · AKINATOR ANTI-PHISHING',
+        4: 'MUNDO 4 · PODA & CLUSTERING K-MEANS',
+        5: 'MUNDO 5 · ENSAMBLES RANDOM FOREST'
+      };
+
+      const BOSS_ROSTER = [
+        'SPAM BOT 9000',
+        'LORD OVERFITTING',
+        'PHISHING MASTER',
+        'CAOS NO-ETIQUETADO',
+        'EL ORÁCULO DEL BOSQUE'
+      ];
+
+      function buildInteractiveChallenge(rng, level, world) {
+        if (world === 4) {
+          // Centroid Radar (K-Means visual SVG click challenge)
+          const px = Math.floor(rng() * 180 + 80);
+          const py = Math.floor(rng() * 90 + 35);
+          const cA = { x: 75, y: 55, label: 'Centroide A (Deportistas)', color: '#06b6d4' };
+          const cB = { x: 285, y: 115, label: 'Centroide B (Gamers)', color: '#f43f5e' };
+          const dA = Math.hypot(px - cA.x, py - cA.y);
+          const dB = Math.hypot(px - cB.x, py - cB.y);
+          const closest = dA <= dB ? 'A' : 'B';
+          return {
+            type: 'centroid',
+            badge: '📡 RADAR DE CENTROIDES K-MEANS',
+            tag: `Nivel ${level} · Geometría`,
+            title: 'Haz clic en el Centroide más cercano al punto amarillo ⭐',
+            desc: `Calcula visualmente la Distancia Euclidiana y asigna el nuevo dato (${px}, ${py}) a su cluster.`,
+            px, py, cA, cB, closest,
+            explanation: `¡Exacto! La distancia al Centroide ${closest} (${Math.round(Math.min(dA, dB))} px) es menor que al otro grupo.`
+          };
+        } else {
+          // Node Splitter (Information Gain quick choice)
+          const scenarios = [
+            {
+              title: 'Divide este grupo mezclado: 🐶🐶🐶🐶 vs 🐱🐱🐱🐱',
+              desc: 'Elige la pregunta con MAYOR Ganancia de Información (Entropía → 0):',
+              options: [
+                { text: '¿Tiene pupila vertical y uñas retráctiles?', ok: true },
+                { text: '¿Tiene exactamente 4 patas y cola?', ok: false },
+                { text: '¿Le gusta comer croquetas?', ok: false }
+              ],
+              explanation: '¡Brillante! Las pupilas verticales separan el 100% de gatos y perros dejando entropía 0.'
+            },
+            {
+              title: 'Filtra mensajes entrantes: 🚨🚨🚨 vs 📩📩📩',
+              desc: '¿Qué pregunta divide mejor las estafas de WhatsApp de los mensajes reales?',
+              options: [
+                { text: '¿Contiene la letra "E" en el texto?', ok: false },
+                { text: '¿Pide clave/dinero urgente desde número no guardado?', ok: true },
+                { text: '¿Fue enviado después de las 12:00 del día?', ok: false }
+              ],
+              explanation: '¡Exacto! Combinar remitente desconocido + urgencia financiera maximiza la Ganancia de Información.'
+            }
+          ];
+          const picked = scenarios[(level + Math.floor(rng() * 2)) % scenarios.length];
+          return {
+            type: 'splitter',
+            badge: '⚡ CONSTRUCTOR DE NODO RAÍZ',
+            tag: `Nivel ${level} · Entropía`,
+            title: picked.title,
+            desc: picked.desc,
+            options: picked.options,
+            explanation: picked.explanation
+          };
+        }
+      }
+
+      function generateLevelData(level) {
+        const clamped = Math.max(1, Math.min(500, level));
+        const world = getWorldForLevel(clamped);
+        const rng = mulberry32(clamped * 7919 + world * 104729);
+        const pools = SCENARIO_POOLS[world];
+        const scenario = pools[clamped % pools.length];
+        const isBoss = clamped % 10 === 0;
+        const stepsCount = isBoss ? 5 : 4;
+
+        const cards = [];
+        for (let s = 1; s <= stepsCount; s++) {
+          cards.push(scenario.makeCard(rng, clamped, s));
+        }
+
+        // Every 3rd non-boss level includes an interactive mini-challenge as its final step!
+        const miniChallenge = (!isBoss && clamped % 3 === 0)
+          ? buildInteractiveChallenge(rng, clamped, world)
+          : null;
+
+        return {
+          level: clamped,
+          world,
+          worldTitle: WORLD_NAMES[world],
+          isBoss,
+          bossName: BOSS_ROSTER[(Math.floor(clamped / 10) - 1) % BOSS_ROSTER.length],
+          prompt: isBoss
+            ? `👑 JEFE ${BOSS_ROSTER[(Math.floor(clamped / 10) - 1) % BOSS_ROSTER.length]}: ${scenario.prompt}`
+            : scenario.prompt,
+          leftLabel: scenario.leftLabel,
+          leftSub: scenario.leftSub,
+          rightLabel: scenario.rightLabel,
+          rightSub: scenario.rightSub,
+          concept: scenario.concept,
+          cards,
+          miniChallenge
+        };
+      }
+
+      /* =========================================================================
+         4. GAME STATE & PERSISTENCE
+         ========================================================================= */
+      const STORAGE_KEY = 'data_reigns_academy_v2';
+      const state = {
+        currentLevel: 1,
+        maxUnlocked: 1,
+        starsByLevel: {},
+        sandboxMode: true, // Unlocked by default so teachers/students can jump to any of the 500 levels
+        selectedMapWorld: 1,
+        score: 0,
+        streak: 0,
+        powerups: { scan: 2, prune: 1, forest: 1 },
+        shieldActive: false,
+        bossHp: 100,
+        bossTimer: 18,
+        bossInterval: null,
+        metrics: { acc: 65, pur: 65, gen: 65, sec: 65 },
+        levelObj: null,
+        stepIndex: 0,
+        stepResults: [],
+        cm: { tp: 0, tn: 0, fp: 0, fn: 0 },
+        lastDirection: null,
+        lastCorrect: null
+      };
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state.currentLevel = Math.max(1, Math.min(500, parsed.currentLevel || 1));
+            state.maxUnlocked = Math.max(1, Math.min(500, parsed.maxUnlocked || 1));
+            state.starsByLevel = parsed.starsByLevel || {};
+            state.streak = parsed.streak || 0;
+            state.score = parsed.score || 0;
+          }
+        } catch (e) {}
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            currentLevel: state.currentLevel,
+            maxUnlocked: state.maxUnlocked,
+            starsByLevel: state.starsByLevel,
+            streak: state.streak,
+            score: state.score
+          }));
+        } catch (e) {}
+      }
+
+      function getRankTitle(maxLvl) {
+        if (maxLvl >= 401) return 'Arquitecto Random Forest';
+        if (maxLvl >= 301) return 'Maestro de Poda & Clustering';
+        if (maxLvl >= 201) return 'Analista Ciber-Defensor';
+        if (maxLvl >= 101) return 'Ingeniero de Entropía';
+        return 'Aprendiz de Datos';
+      }
+
+      /* =========================================================================
+         5. UI RENDERING, NORA-7 AVATAR & LIVE DECISION TREE SVG
+         ========================================================================= */
+      const el = {
+        rankLabel: document.getElementById('rankLabel'),
+        scorePill: document.getElementById('scorePill'),
+        stagePanel: document.getElementById('stagePanel'),
+        worldTag: document.getElementById('worldTag'),
+        stepDots: document.getElementById('stepDots'),
+        streakBadge: document.getElementById('streakBadge'),
+        bossHud: document.getElementById('bossHud'),
+        bossName: document.getElementById('bossName'),
+        bossTimerText: document.getElementById('bossTimerText'),
+        bossHpFill: document.getElementById('bossHpFill'),
+        bossTimeFill: document.getElementById('bossTimeFill'),
+        nodePromptLabel: document.getElementById('nodePromptLabel'),
+        nodePromptText: document.getElementById('nodePromptText'),
+        cardViewport: document.getElementById('cardViewport'),
+        minigameBox: document.getElementById('minigameBox'),
+        actionRow: document.getElementById('actionRow'),
+        swipeCard: document.getElementById('swipeCard'),
+        stampLeft: document.getElementById('stampLeft'),
+        stampRight: document.getElementById('stampRight'),
+        packetId: document.getElementById('packetId'),
+        packetSource: document.getElementById('packetSource'),
+        cardEmoji: document.getElementById('cardEmoji'),
+        cardTitle: document.getElementById('cardTitle'),
+        cardPayload: document.getElementById('cardPayload'),
+        featureChips: document.getElementById('featureChips'),
+        hintLeft: document.getElementById('hintLeft'),
+        hintRight: document.getElementById('hintRight'),
+        btnLeftLabel: document.getElementById('btnLeftLabel'),
+        btnLeftSub: document.getElementById('btnLeftSub'),
+        btnRightLabel: document.getElementById('btnRightLabel'),
+        btnRightSub: document.getElementById('btnRightSub'),
+        feedbackBar: document.getElementById('feedbackBar'),
+        noraSvg: document.getElementById('noraSvg'),
+        noraSpeech: document.getElementById('noraSpeech'),
+        liveTreeSvg: document.getElementById('liveTreeSvg'),
+        treePanelTitle: document.getElementById('treePanelTitle'),
+        entropyReadout: document.getElementById('entropyReadout'),
+        levelScoreText: document.getElementById('levelScoreText'),
+        conceptTipText: document.getElementById('conceptTipText')
+      };
+
+      function getComboMultiplier() {
+        if (state.streak >= 10) return 5;
+        if (state.streak >= 6) return 3;
+        if (state.streak >= 3) return 2;
+        return 1;
+      }
+
+      function setNoraMood(mood, text) {
+        el.noraSpeech.textContent = text;
+        let eyeColor = '#38bdf8';
+        let mouthPath = 'M 24 41 Q 32 47 40 41';
+        let visorBg = '#0f172a';
+        if (mood === 'fire') {
+          eyeColor = '#f59e0b';
+          mouthPath = 'M 22 40 Q 32 50 42 40';
+          visorBg = '#31102f';
+        } else if (mood === 'alert') {
+          eyeColor = '#f43f5e';
+          mouthPath = 'M 24 45 Q 32 39 40 45';
+          visorBg = '#2a0a14';
+        } else if (mood === 'boss') {
+          eyeColor = '#a855f7';
+          mouthPath = 'M 23 42 L 41 42';
+        }
+        el.noraSvg.innerHTML = `
+          <rect x="10" y="12" width="44" height="40" rx="14" fill="#4f46e5" stroke="#a5b4fc" stroke-width="2.5" />
+          <line x1="32" y1="4" x2="32" y2="12" stroke="#38bdf8" stroke-width="3" />
+          <circle cx="32" cy="4" r="3.5" fill="${eyeColor}" />
+          <rect x="16" y="20" width="32" height="28" rx="9" fill="${visorBg}" />
+          <circle cx="25" cy="31" r="3.5" fill="${eyeColor}" />
+          <circle cx="39" cy="31" r="3.5" fill="${eyeColor}" />
+          <path d="${mouthPath}" fill="none" stroke="${eyeColor}" stroke-width="2.5" stroke-linecap="round" />
+        `;
+      }
+
+      function updatePowerupsUI() {
+        const btnScan = document.getElementById('puScan');
+        const btnPrune = document.getElementById('puPrune');
+        const btnForest = document.getElementById('puForest');
+
+        document.getElementById('puScanCount').textContent = `Cargas: ${state.powerups.scan}`;
+        document.getElementById('puPruneCount').textContent = state.shieldActive ? '🛡️ ESCUDO ACTIVO' : `Cargas: ${state.powerups.prune}`;
+        document.getElementById('puForestCount').textContent = `Cargas: ${state.powerups.forest}`;
+
+        btnScan.disabled = state.powerups.scan <= 0;
+        btnPrune.disabled = state.powerups.prune <= 0 && !state.shieldActive;
+        btnPrune.classList.toggle('shield-armed', state.shieldActive);
+        btnForest.disabled = state.powerups.forest <= 0;
+      }
+
+      function stopBossTimer() {
+        if (state.bossInterval) {
+          clearInterval(state.bossInterval);
+          state.bossInterval = null;
+        }
+      }
+
+      function startBossTimer() {
+        stopBossTimer();
+        state.bossTimer = 18.0;
+        el.bossTimerText.textContent = `⏱️ ${state.bossTimer.toFixed(1)}s`;
+        el.bossTimeFill.style.width = '100%';
+        state.bossInterval = setInterval(() => {
+          if (document.querySelector('.modal-overlay.open') || isAnimatingSwipe) return;
+          state.bossTimer = Math.max(0, state.bossTimer - 0.1);
+          el.bossTimerText.textContent = `⏱️ ${state.bossTimer.toFixed(1)}s`;
+          el.bossTimeFill.style.width = `${(state.bossTimer / 18) * 100}%`;
+          if (state.bossTimer <= 0) {
+            stopBossTimer();
+            const card = state.levelObj.cards[state.stepIndex];
+            if (card) {
+              const wrongDir = card.correctSide === 'right' ? 'left' : 'right';
+              handleDecision(wrongDir, true);
+            }
+          }
+        }, 100);
+      }
+
+      function updateMetersUI(deltas = null) {
+        const keys = ['acc', 'pur', 'gen', 'sec'];
+        keys.forEach(k => {
+          state.metrics[k] = Math.max(10, Math.min(100, state.metrics[k]));
+          const val = state.metrics[k];
+          document.getElementById(`val-${k}`).textContent = `${val}%`;
+          document.getElementById(`bar-${k}`).style.width = `${val}%`;
+
+          if (deltas && deltas[k]) {
+            const pillarEl = document.getElementById(`pillar-${k}`);
+            const cls = deltas[k] > 0 ? 'pulse-up' : 'pulse-down';
+            pillarEl.classList.remove('pulse-up', 'pulse-down');
+            void pillarEl.offsetWidth;
+            pillarEl.classList.add(cls);
+            setTimeout(() => pillarEl.classList.remove(cls), 380);
+          }
+        });
+      }
+
+      function renderLiveTreeSVG() {
+        const lvl = state.levelObj;
+        const leftActive = state.lastDirection === 'left';
+        const rightActive = state.lastDirection === 'right';
+        const leftStroke = leftActive ? (state.lastCorrect ? '#10b981' : '#f43f5e') : '#475569';
+        const rightStroke = rightActive ? (state.lastCorrect ? '#10b981' : '#f43f5e') : '#475569';
+        const leftWidth = leftActive ? 4 : 2;
+        const rightWidth = rightActive ? 4 : 2;
+
+        const okCount = state.stepResults.filter(r => r === 'ok').length;
+        const entropy = Math.max(0.04, 0.92 - okCount * 0.21).toFixed(2);
+        el.entropyReadout.textContent = `Entropía: ${entropy}`;
+        el.treePanelTitle.textContent = lvl.world === 5
+          ? '🌲 Ensamble Random Forest en Vivo'
+          : '🌲 Árbol de Decisión en Tiempo Real';
+
+        const shortPrompt = lvl.prompt.length > 42 ? `${lvl.prompt.slice(0, 40)}…` : lvl.prompt;
+        const shortLeft = lvl.leftLabel.slice(0, 18);
+        const shortRight = lvl.rightLabel.slice(0, 18);
+
+        el.liveTreeSvg.innerHTML = `
+          <!-- Root Node -->
+          <rect x="65" y="14" width="290" height="36" rx="18" fill="#312e81" stroke="#818cf8" stroke-width="2" />
+          <text x="210" y="36" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">${shortPrompt}</text>
+
+          <!-- Left Branch -->
+          <path d="M 155 50 C 130 85, 105 95, 105 125" fill="none" stroke="${leftStroke}" stroke-width="${leftWidth}" />
+          <text x="102" y="88" font-size="10" font-weight="bold" text-anchor="middle" fill="#fda4af">⬅️ IZQ</text>
+
+          <!-- Right Branch -->
+          <path d="M 265 50 C 290 85, 315 95, 315 125" fill="none" stroke="${rightStroke}" stroke-width="${rightWidth}" />
+          <text x="318" y="88" font-size="10" font-weight="bold" text-anchor="middle" fill="#6ee7b7">DER ➡️</text>
+
+          <!-- Left Leaf -->
+          <rect x="20" y="126" width="170" height="44" rx="12" fill="${leftActive ? 'rgba(244,63,94,0.22)' : '#1e293b'}" stroke="${leftStroke}" stroke-width="2" />
+          <text x="105" y="146" font-size="11" font-weight="bold" text-anchor="middle" fill="#fecdd3">${shortLeft}</text>
+          <text x="105" y="161" font-size="9.5" text-anchor="middle" fill="#94a3b8">Hoja Izquierda</text>
+
+          <!-- Right Leaf -->
+          <rect x="230" y="126" width="170" height="44" rx="12" fill="${rightActive ? 'rgba(16,185,129,0.22)' : '#1e293b'}" stroke="${rightStroke}" stroke-width="2" />
+          <text x="315" y="146" font-size="11" font-weight="bold" text-anchor="middle" fill="#a7f3d0">${shortRight}</text>
+          <text x="315" y="161" font-size="9.5" text-anchor="middle" fill="#94a3b8">Hoja Derecha</text>
+
+          <!-- Status Footer -->
+          <text x="210" y="198" font-size="10" font-family="monospace" text-anchor="middle" fill="#94a3b8">
+            Pureza de Nodo: ${Math.round((1 - Number(entropy)) * 100)}% · Nivel ${lvl.level}/500
+          </text>
+        `;
+      }
+
+      function updateConfusionMatrixUI() {
+        document.getElementById('cm-tp').textContent = state.cm.tp;
+        document.getElementById('cm-tn').textContent = state.cm.tn;
+        document.getElementById('cm-fp').textContent = state.cm.fp;
+        document.getElementById('cm-fn').textContent = state.cm.fn;
+
+        const lvl = state.levelObj;
+        const total = lvl.cards.length + (lvl.miniChallenge ? 1 : 0);
+        const okCount = state.stepResults.filter(r => r === 'ok').length;
+        el.levelScoreText.textContent = `Aciertos: ${okCount}/${total}`;
+      }
+
+      function renderInteractiveChallenge(mg) {
+        el.cardViewport.style.display = 'none';
+        el.actionRow.style.display = 'none';
+        el.minigameBox.classList.add('active');
+
+        document.getElementById('mgBadge').textContent = mg.badge;
+        document.getElementById('mgTag').textContent = mg.tag;
+        document.getElementById('mgTitle').textContent = mg.title;
+        document.getElementById('mgDesc').textContent = mg.desc;
+
+        const area = document.getElementById('mgInteractiveArea');
+        if (mg.type === 'centroid') {
+          area.innerHTML = `
+            <svg width="100%" height="185" viewBox="0 0 360 170" style="background:#090d16; border-radius:12px; border:1px solid #334155;">
+              <line x1="20" y1="150" x2="340" y2="150" stroke="#475569" stroke-width="1.5" />
+              <line x1="20" y1="150" x2="20" y2="15" stroke="#475569" stroke-width="1.5" />
+              <!-- Target Point -->
+              <circle cx="${mg.px}" cy="${mg.py}" r="9" fill="#facc15" />
+              <text x="${mg.px}" y="${mg.py - 13}" font-size="10" font-weight="bold" text-anchor="middle" fill="#fef08a">⭐ Dato Nuevo</text>
+              <!-- Centroid A -->
+              <g id="pickCentroidA" style="cursor:pointer;">
+                <circle cx="${mg.cA.x}" cy="${mg.cA.y}" r="22" fill="rgba(6,182,212,0.22)" stroke="#06b6d4" stroke-width="2.5" />
+                <text x="${mg.cA.x}" y="${mg.cA.y + 4}" font-size="11" font-weight="bold" text-anchor="middle" fill="#67e8f9">A</text>
+                <text x="${mg.cA.x}" y="${mg.cA.y + 34}" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#06b6d4">${mg.cA.label}</text>
+              </g>
+              <!-- Centroid B -->
+              <g id="pickCentroidB" style="cursor:pointer;">
+                <circle cx="${mg.cB.x}" cy="${mg.cB.y}" r="22" fill="rgba(244,63,94,0.22)" stroke="#f43f5e" stroke-width="2.5" />
+                <text x="${mg.cB.x}" y="${mg.cB.y + 4}" font-size="11" font-weight="bold" text-anchor="middle" fill="#fda4af">B</text>
+                <text x="${mg.cB.x}" y="${mg.cB.y + 34}" font-size="9.5" font-weight="bold" text-anchor="middle" fill="#f43f5e">${mg.cB.label}</text>
+              </g>
+            </svg>
+          `;
+          document.getElementById('pickCentroidA').addEventListener('click', () => resolveMiniChallenge(mg.closest === 'A', mg.explanation));
+          document.getElementById('pickCentroidB').addEventListener('click', () => resolveMiniChallenge(mg.closest === 'B', mg.explanation));
+        } else {
+          area.innerHTML = `<div class="mg-options">` + mg.options.map((opt, idx) => `
+            <button class="mg-opt-btn" data-opt="${idx}">🔹 ${opt.text}</button>
+          `).join('') + `</div>`;
+          area.querySelectorAll('.mg-opt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const chosen = mg.options[Number(btn.dataset.opt)];
+              resolveMiniChallenge(chosen.ok, mg.explanation);
+            });
+          });
+        }
+      }
+
+      function resolveMiniChallenge(isCorrect, explanation) {
+        if (isAnimatingSwipe) return;
+        isAnimatingSwipe = true;
+        const mult = getComboMultiplier();
+
+        if (isCorrect) {
+          SoundFX.correct(state.streak + 1);
+          state.streak++;
+          state.score += 150 * mult;
+          state.stepResults.push('ok');
+          state.cm.tp++;
+          el.feedbackBar.className = 'feedback-bar ok';
+          el.feedbackBar.textContent = `⚡ ¡Desafío Superado (+${150 * mult} pts)! ${explanation}`;
+          setNoraMood('fire', '¡Increíble intuición matemática! Dominaste el nodo especial.');
+          const rect = el.minigameBox.getBoundingClientRect();
+          ParticleFX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        } else {
+          SoundFX.wrong();
+          state.streak = 0;
+          state.stepResults.push('err');
+          state.cm.fp++;
+          el.feedbackBar.className = 'feedback-bar err';
+          el.feedbackBar.textContent = `❌ Casi: ${explanation}`;
+          setNoraMood('alert', '¡Atención! Revisa la distancia o la pureza de la división.');
+          triggerShake();
+        }
+
+        el.scorePill.textContent = `⚡ ${state.score} PTS`;
+        updateConfusionMatrixUI();
+
+        setTimeout(() => {
+          isAnimatingSwipe = false;
+          el.minigameBox.classList.remove('active');
+          el.cardViewport.style.display = 'flex';
+          el.actionRow.style.display = 'grid';
+          finishLevel();
+        }, 700);
+      }
+
+      function renderCard() {
+        const lvl = state.levelObj;
+        const totalSteps = lvl.cards.length + (lvl.miniChallenge ? 1 : 0);
+
+        el.rankLabel.textContent = `Rango: ${getRankTitle(state.maxUnlocked)} · Nivel ${lvl.level} / 500`;
+        el.scorePill.textContent = `⚡ ${state.score} PTS`;
+        el.worldTag.textContent = lvl.worldTitle;
+        el.worldTag.className = lvl.isBoss ? 'world-tag boss-tag' : 'world-tag';
+
+        const mult = getComboMultiplier();
+        el.streakBadge.textContent = mult >= 5 ? `🔥 MODO DIOS x5 (${state.streak})` : `🔥 Combo x${mult} (${state.streak})`;
+        el.streakBadge.className = mult >= 2 ? 'combo-pill hot' : 'combo-pill';
+        el.stagePanel.classList.toggle('god-mode-active', mult >= 5);
+
+        // Step dots
+        el.stepDots.innerHTML = Array.from({ length: totalSteps }).map((_, idx) => {
+          let cls = 'step-dot';
+          if (idx < state.stepIndex) {
+            cls += state.stepResults[idx] === 'ok' ? ' done-ok' : ' done-err';
+          } else if (idx === state.stepIndex) {
+            cls += ' active';
+          }
+          return `<span class="${cls}"></span>`;
+        }).join('');
+
+        // Check if current step is the bonus interactive mini-challenge
+        if (lvl.miniChallenge && state.stepIndex === lvl.cards.length) {
+          el.nodePromptLabel.textContent = `NIVEL ${lvl.level} DE 500 · RETO FINAL DEL NODO`;
+          el.nodePromptText.textContent = lvl.miniChallenge.title;
+          renderInteractiveChallenge(lvl.miniChallenge);
+          return;
+        }
+
+        el.minigameBox.classList.remove('active');
+        el.cardViewport.style.display = 'flex';
+        el.actionRow.style.display = 'grid';
+
+        const card = lvl.cards[state.stepIndex];
+        el.nodePromptLabel.textContent = `NIVEL ${lvl.level} DE 500 · PASO ${state.stepIndex + 1}/${totalSteps}`;
+        el.nodePromptText.textContent = lvl.prompt;
+
+        // Card content
+        el.packetId.textContent = card.id;
+        el.packetSource.textContent = card.source;
+        el.cardEmoji.textContent = card.emoji;
+        el.cardTitle.textContent = card.title;
+        el.cardPayload.textContent = card.payload;
+        el.featureChips.innerHTML = card.chips.map(c => `<span class="chip">${c}</span>`).join('');
+
+        el.stampLeft.textContent = lvl.leftLabel;
+        el.stampRight.textContent = lvl.rightLabel;
+        el.hintLeft.textContent = `⬅️ ${lvl.leftLabel}`;
+        el.hintRight.textContent = `${lvl.rightLabel} ➡️`;
+
+        el.btnLeftLabel.textContent = `⬅️ ${lvl.leftLabel}`;
+        el.btnLeftSub.textContent = lvl.leftSub;
+        el.btnRightLabel.textContent = `${lvl.rightLabel} ➡️`;
+        el.btnRightSub.textContent = lvl.rightSub;
+
+        el.conceptTipText.textContent = lvl.concept;
+
+        // Reset card transform
+        el.swipeCard.style.transition = 'transform 0.2s ease-out';
+        el.swipeCard.style.transform = 'translate(0px, 0px) rotate(0deg)';
+        el.stampLeft.style.opacity = 0;
+        el.stampRight.style.opacity = 0;
+
+        renderLiveTreeSVG();
+        updateConfusionMatrixUI();
+        updatePowerupsUI();
+      }
+
+      function startLevel(levelNum) {
+        stopBossTimer();
+        state.currentLevel = Math.max(1, Math.min(500, levelNum));
+        state.levelObj = generateLevelData(state.currentLevel);
+        state.stepIndex = 0;
+        state.stepResults = [];
+        state.cm = { tp: 0, tn: 0, fp: 0, fn: 0 };
+        state.lastDirection = null;
+        state.lastCorrect = null;
+
+        if (state.levelObj.isBoss) {
+          state.bossHp = 100;
+          el.bossHud.classList.add('active');
+          el.bossName.textContent = `👑 JEFE: ${state.levelObj.bossName}`;
+          el.bossHpFill.style.width = '100%';
+          setNoraMood('boss', `¡ALERTA DE JEFE! Vence a ${state.levelObj.bossName} antes de que se agote el reloj.`);
+          startBossTimer();
+        } else {
+          el.bossHud.classList.remove('active');
+          setNoraMood('normal', `Nivel ${state.currentLevel}: inspecciona las variables y elige la rama con mayor pureza.`);
+        }
+
+        el.feedbackBar.className = 'feedback-bar';
+        el.feedbackBar.textContent = `🎯 Nivel ${state.currentLevel}: Analiza las características y clasifica cada paquete de datos.`;
+
+        updateMetersUI();
+        renderCard();
+        saveProgress();
+      }
+
+      /* =========================================================================
+         6. DECISION HANDLING, POWER-UPS & LEVEL PROGRESSION
+         ========================================================================= */
+      let isAnimatingSwipe = false;
+
+      function triggerShake() {
+        el.stagePanel.classList.remove('shake-hit');
+        void el.stagePanel.offsetWidth;
+        el.stagePanel.classList.add('shake-hit');
+      }
+
+      function handleDecision(direction, timedOut = false) {
+        if (isAnimatingSwipe) return;
+        const lvl = state.levelObj;
+        const card = lvl.cards[state.stepIndex];
+        if (!card) return;
+
+        isAnimatingSwipe = true;
+        let isCorrect = !timedOut && direction === card.correctSide;
+
+        // Check Pruning Shield Power-Up if mistake occurred
+        if (!isCorrect && state.shieldActive) {
+          state.shieldActive = false;
+          isCorrect = true;
+          SoundFX.powerup();
+          el.feedbackBar.className = 'feedback-bar ok';
+          el.feedbackBar.textContent = `✂️ ¡Tijera de Poda activada! Bloqueaste el error y salvaste tu combo. ${card.explanation}`;
+          setNoraMood('fire', '¡Uf! La Tijera de Poda recortó esa rama errónea a tiempo.');
+          updatePowerupsUI();
+        }
+
+        state.lastDirection = direction;
+        state.lastCorrect = isCorrect;
+
+        // Animate card flying off
+        const flyX = direction === 'right' ? 430 : -430;
+        const flyRot = direction === 'right' ? 24 : -24;
+        el.swipeCard.style.transition = 'transform 0.28s ease-in, opacity 0.25s';
+        el.swipeCard.style.transform = `translate(${flyX}px, 24px) rotate(${flyRot}deg)`;
+        el.swipeCard.style.opacity = '0';
+
+        // Update Confusion Matrix
+        if (isCorrect) {
+          if (card.correctSide === 'right') state.cm.tp++;
+          else state.cm.tn++;
+        } else {
+          if (direction === 'right') state.cm.fp++;
+          else state.cm.fn++;
+        }
+
+        // Update 4 Reigns Metrics & Combo Score
+        let deltas;
+        if (isCorrect) {
+          state.streak++;
+          const mult = getComboMultiplier();
+          const gainedPts = 100 * mult;
+          state.score += gainedPts;
+          SoundFX.correct(state.streak);
+
+          // Recharge a random powerup every 5-streak
+          if (state.streak % 5 === 0) {
+            const keys = ['scan', 'prune', 'forest'];
+            const bonusKey = keys[Math.floor(Math.random() * keys.length)];
+            state.powerups[bonusKey]++;
+          }
+
+          if (lvl.isBoss) {
+            const dmg = Math.ceil(100 / lvl.cards.length);
+            state.bossHp = Math.max(0, state.bossHp - dmg);
+            el.bossHpFill.style.width = `${state.bossHp}%`;
+            SoundFX.bossHit();
+            startBossTimer(); // Reset timer for next boss packet
+          }
+
+          state.stepResults.push('ok');
+          deltas = { acc: +6, pur: +5, gen: +4, sec: +6 };
+          el.feedbackBar.className = 'feedback-bar ok';
+          el.feedbackBar.textContent = `✅ +${gainedPts} pts (Combo x${mult}) · ${card.explanation}`;
+
+          const rect = el.cardViewport.getBoundingClientRect();
+          ParticleFX.burst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+          if (mult >= 5) {
+            setNoraMood('fire', '🔥 ¡MODO DIOS DE LOS DATOS x5! Tu árbol tiene entropía cero.');
+          } else if (state.streak >= 3) {
+            setNoraMood('fire', `¡Racha de ${state.streak}! Ganancia de Información al máximo.`);
+          } else {
+            setNoraMood('normal', '¡Clasificación limpia! Sigue observando los atributos clave.');
+          }
+        } else {
+          SoundFX.wrong();
+          triggerShake();
+          state.streak = 0;
+          state.stepResults.push('err');
+          deltas = { acc: -9, pur: -7, gen: -6, sec: -9 };
+          el.feedbackBar.className = 'feedback-bar err';
+          el.feedbackBar.textContent = timedOut
+            ? `⏱️ ¡Tiempo agotado! ${card.explanation}`
+            : `❌ Error de Clasificación: ${card.explanation}`;
+          setNoraMood('alert', '¡Cuidado con los Falsos Positivos y Negativos! Revisa las etiquetas.');
+          if (lvl.isBoss) startBossTimer();
+        }
+
+        Object.keys(deltas).forEach(k => {
+          state.metrics[k] += deltas[k];
+        });
+        updateMetersUI(deltas);
+        renderLiveTreeSVG();
+        updateConfusionMatrixUI();
+        updatePowerupsUI();
+
+        const totalSteps = lvl.cards.length + (lvl.miniChallenge ? 1 : 0);
+
+        setTimeout(() => {
+          state.stepIndex++;
+          el.swipeCard.style.opacity = '1';
+          isAnimatingSwipe = false;
+
+          if (state.stepIndex >= totalSteps) {
+            finishLevel();
+          } else {
+            renderCard();
+          }
+        }, 310);
+      }
+
+      // Tactical Power-Up Handlers
+      document.getElementById('puScan').addEventListener('click', () => {
+        if (state.powerups.scan <= 0) return;
+        const card = state.levelObj.cards[state.stepIndex];
+        if (!card) return;
+        state.powerups.scan--;
+        SoundFX.powerup();
+        updatePowerupsUI();
+        const targetLabel = card.correctSide === 'right' ? state.levelObj.rightLabel : state.levelObj.leftLabel;
+        el.feedbackBar.className = 'feedback-bar ok';
+        el.feedbackBar.textContent = `🔍 ESCÁNER DE ENTROPÍA: Los atributos [${card.chips.join(', ')}] apuntan hacia → ${targetLabel}.`;
+        setNoraMood('fire', `¡Escáner completado! La rama con mayor pureza es ${targetLabel}.`);
+      });
+
+      document.getElementById('puPrune').addEventListener('click', () => {
+        if (state.powerups.prune <= 0 || state.shieldActive) return;
+        state.powerups.prune--;
+        state.shieldActive = true;
+        SoundFX.powerup();
+        updatePowerupsUI();
+        el.feedbackBar.className = 'feedback-bar ok';
+        el.feedbackBar.textContent = '✂️ TIJERA DE PODA ARMADA: Si te equivocas en este paso, el escudo recortará el error automáticamente.';
+        setNoraMood('normal', 'Escudo de Poda activado. Tu racha está protegida.');
+      });
+
+      document.getElementById('puForest').addEventListener('click', () => {
+        if (state.powerups.forest <= 0) return;
+        const card = state.levelObj.cards[state.stepIndex];
+        if (!card) return;
+        state.powerups.forest--;
+        SoundFX.powerup();
+        updatePowerupsUI();
+        const winSide = card.correctSide === 'right' ? state.levelObj.rightLabel : state.levelObj.leftLabel;
+        const loseSide = card.correctSide === 'right' ? state.levelObj.leftLabel : state.levelObj.rightLabel;
+        el.feedbackBar.className = 'feedback-bar ok';
+        el.feedbackBar.textContent = `🌲 CONSENSO RANDOM FOREST (2 vs 1): Árbol #1 votó [${winSide}], Árbol #2 votó [${loseSide}], Árbol #3 votó [${winSide}].`;
+        setNoraMood('fire', `El Consejo del Bosque ha hablado: la mayoría vota por ${winSide}.`);
+      });
+
+      function finishLevel() {
+        stopBossTimer();
+        SoundFX.levelUp();
+        const total = state.levelObj.cards.length + (state.levelObj.miniChallenge ? 1 : 0);
+        const okCount = state.stepResults.filter(r => r === 'ok').length;
+        const ratio = okCount / total;
+        const stars = ratio === 1 ? 3 : ratio >= 0.75 ? 2 : 1;
+
+        const prevStars = state.starsByLevel[state.currentLevel] || 0;
+        if (stars > prevStars) {
+          state.starsByLevel[state.currentLevel] = stars;
+        }
+
+        if (state.currentLevel >= state.maxUnlocked && state.currentLevel < 500) {
+          state.maxUnlocked = state.currentLevel + 1;
+        }
+        saveProgress();
+
+        ParticleFX.burst(window.innerWidth * 0.5, window.innerHeight * 0.35, ['#10b981', '#f59e0b', '#818cf8', '#f43f5e'], 65);
+
+        document.getElementById('completeHeader').textContent =
+          state.currentLevel === 500
+            ? '🏆 ¡GRADUACIÓN SUPREMA: 500/500 NIVELES!'
+            : state.levelObj.isBoss
+              ? `👑 ¡JEFE DERROTADO: ${state.levelObj.bossName}!`
+              : `🎉 ¡Nivel ${state.currentLevel} Completado!`;
+        document.getElementById('completeStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+        document.getElementById('completeTitle').textContent = `${okCount} de ${total} nodos clasificados · Puntaje: ${state.score}`;
+        document.getElementById('completeSummary').textContent =
+          `TP: ${state.cm.tp} · TN: ${state.cm.tn} · FP: ${state.cm.fp} · FN: ${state.cm.fn}.`;
+
+        const nextBtn = document.getElementById('btnNextLevel');
+        nextBtn.textContent = state.currentLevel < 500 ? `Nivel ${state.currentLevel + 1} ➡️` : 'Volver al Nivel 1 ↻';
+        document.getElementById('modalComplete').classList.add('open');
+      }
+
+      /* =========================================================================
+         7. TACTILE DRAG / SWIPE PHYSICS (MOUSE + TOUCH + KEYBOARD)
+         ========================================================================= */
+      let isDragging = false;
+      let startX = 0;
+      let currentX = 0;
+
+      function onPointerDown(e) {
+        if (isAnimatingSwipe) return;
+        isDragging = true;
+        startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        currentX = 0;
+        el.swipeCard.style.transition = 'none';
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        const clientX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        currentX = clientX - startX;
+        const rotate = currentX * 0.06;
+        el.swipeCard.style.transform = `translate(${currentX}px, ${Math.abs(currentX) * 0.05}px) rotate(${rotate}deg)`;
+
+        const progress = Math.min(1, Math.abs(currentX) / 95);
+        if (currentX > 12) {
+          el.stampRight.style.opacity = progress;
+          el.stampLeft.style.opacity = 0;
+        } else if (currentX < -12) {
+          el.stampLeft.style.opacity = progress;
+          el.stampRight.style.opacity = 0;
+        } else {
+          el.stampLeft.style.opacity = 0;
+          el.stampRight.style.opacity = 0;
+        }
+      }
+
+      function onPointerUp() {
+        if (!isDragging) return;
+        isDragging = false;
+        if (currentX > 85) {
+          SoundFX.swipe();
+          handleDecision('right');
+        } else if (currentX < -85) {
+          SoundFX.swipe();
+          handleDecision('left');
+        } else {
+          el.swipeCard.style.transition = 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)';
+          el.swipeCard.style.transform = 'translate(0px, 0px) rotate(0deg)';
+          el.stampLeft.style.opacity = 0;
+          el.stampRight.style.opacity = 0;
+        }
+      }
+
+      el.swipeCard.addEventListener('mousedown', onPointerDown);
+      window.addEventListener('mousemove', onPointerMove);
+      window.addEventListener('mouseup', onPointerUp);
+
+      el.swipeCard.addEventListener('touchstart', onPointerDown, { passive: true });
+      window.addEventListener('touchmove', onPointerMove, { passive: true });
+      window.addEventListener('touchend', onPointerUp);
+
+      document.getElementById('btnLeft').addEventListener('click', () => handleDecision('left'));
+      document.getElementById('btnRight').addEventListener('click', () => handleDecision('right'));
+
+      window.addEventListener('keydown', (e) => {
+        if (document.querySelector('.modal-overlay.open')) return;
+        const key = e.key.toLowerCase();
+        if (e.key === 'ArrowLeft' || key === 'a') handleDecision('left');
+        else if (e.key === 'ArrowRight' || key === 'd') handleDecision('right');
+      });
+
+      /* =========================================================================
+         8. 500-LEVEL MAP SELECTOR & NOTEBOOK MODALS
+         ========================================================================= */
+      function renderLevelsGrid(worldNum) {
+        state.selectedMapWorld = worldNum;
+        document.querySelectorAll('.world-tab').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.world) === worldNum);
+        });
+
+        const start = (worldNum - 1) * 100 + 1;
+        const end = worldNum * 100;
+        const grid = document.getElementById('levelsGrid');
+        const frag = document.createDocumentFragment();
+
+        for (let i = start; i <= end; i++) {
+          const btn = document.createElement('button');
+          const unlocked = state.sandboxMode || i <= state.maxUnlocked;
+          const stars = state.starsByLevel[i] || 0;
+          const isBoss = i % 10 === 0;
+
+          btn.className = 'lvl-node'
+            + (i === state.currentLevel ? ' current' : '')
+            + (stars > 0 ? ' completed' : '')
+            + (isBoss ? ' boss' : '')
+            + (!unlocked ? ' locked' : '');
+
+          btn.innerHTML = `<span>${isBoss ? '👑' + i : i}</span><span class="lvl-stars">${stars > 0 ? '★'.repeat(stars) : (unlocked ? '•••' : '🔒')}</span>`;
+          if (unlocked) {
+            btn.addEventListener('click', () => {
+              document.getElementById('modalMap').classList.remove('open');
+              startLevel(i);
+            });
+          }
+          frag.appendChild(btn);
+        }
+        grid.innerHTML = '';
+        grid.appendChild(frag);
+      }
+
+      function renderGlossary() {
+        const container = document.getElementById('glossaryContainer');
+        container.innerHTML = GLOSSARY_CONCEPTS.map(item => `
+          <div class="glossary-item">
+            <h4>${item.title}</h4>
+            <p>${item.body}</p>
+            <div class="glossary-cite">📚 ${item.cite}</div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('btnOpenMap').addEventListener('click', () => {
+        renderLevelsGrid(getWorldForLevel(state.currentLevel));
+        document.getElementById('modalMap').classList.add('open');
+      });
+
+      document.getElementById('btnCloseMap').addEventListener('click', () => {
+        document.getElementById('modalMap').classList.remove('open');
+      });
+
+      document.querySelectorAll('.world-tab').forEach(tab => {
+        tab.addEventListener('click', () => renderLevelsGrid(Number(tab.dataset.world)));
+      });
+
+      document.getElementById('btnToggleSandbox').addEventListener('click', (e) => {
+        state.sandboxMode = !state.sandboxMode;
+        e.target.textContent = state.sandboxMode ? '🔓 Modo Libre: ON' : '🔒 Modo Progresivo';
+        renderLevelsGrid(state.selectedMapWorld);
+      });
+
+      document.getElementById('btnJumpLevel').addEventListener('click', () => {
+        const val = Number(document.getElementById('jumpLevelInput').value);
+        if (val >= 1 && val <= 500) {
+          document.getElementById('modalMap').classList.remove('open');
+          startLevel(Math.floor(val));
+        }
+      });
+
+      document.getElementById('btnOpenNotebook').addEventListener('click', () => {
+        renderGlossary();
+        document.getElementById('modalNotebook').classList.add('open');
+      });
+
+      document.getElementById('btnCloseNotebook').addEventListener('click', () => {
+        document.getElementById('modalNotebook').classList.remove('open');
+      });
+
+      document.getElementById('btnToggleAudio').addEventListener('click', (e) => {
+        SoundFX.enabled = !SoundFX.enabled;
+        e.target.textContent = SoundFX.enabled ? '🔊 Audio: ON' : '🔇 Audio: OFF';
+      });
+
+      document.getElementById('btnRetryLevel').addEventListener('click', () => {
+        document.getElementById('modalComplete').classList.remove('open');
+        startLevel(state.currentLevel);
+      });
+
+      document.getElementById('btnNextLevel').addEventListener('click', () => {
+        document.getElementById('modalComplete').classList.remove('open');
+        const next = state.currentLevel < 500 ? state.currentLevel + 1 : 1;
+        startLevel(next);
+      });
+
+      // Boot Game
+      loadProgress();
+      startLevel(state.currentLevel);
+    })();
+  </script>
+</body>
+</html>
